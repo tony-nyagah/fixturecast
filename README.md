@@ -4,7 +4,22 @@ How likely is a home win, a draw or an away win? Fixturecast is a project for fo
 
 ## Upcoming predictions
 
-The dashboard leads with the predicted winner and its chance of winning. Search for a team, filter by league or switch from strongest picks to kickoff order. Expand a match for both teams’ probabilities and the chance of a draw. Kickoffs are in Nairobi time. The [first saved forecast](backend/examples/2026-12-16.json) covers 39 matches on December 18–21, 2026. Kickoffs can change.
+**Predictions** shows both clubs and the draw probability. Search by club, filter by Nairobi date, league or confidence, and sort by kickoff or strongest pick. The confidence labels describe the highest of the three probabilities. They are display conventions, not guarantees.
+
+| Highest probability | Label |
+| --- | --- |
+| Below 50% | Uncertain |
+| 50% to under 60% | Slight favourite |
+| 60% to under 70% | Favourite |
+| 70% or more | Strong favourite |
+
+When no outcome reaches 50% and the two highest probabilities are within five percentage points, the view says “Too close to call”. The scoring rule still evaluates the top outcome for every match. Shirts illustrate club colours.
+
+**Results** reads existing scores from `GET /api/results`. An empty archive shows a waiting message. Opening the page never downloads results.
+
+**Performance** separates the first recorded forecasts from the historical evaluation. The live section includes overall and 30-day accuracy, league and probability groups. The historical section also compares seasons and models. To regenerate the bundled aggregates after running the benchmark, run `uv run python -m app.report` from backend and rebuild the frontend.
+
+The [first saved forecast](backend/examples/2026-12-16.json) covers 39 matches on December 18–21, 2026. Kickoffs can change.
 
 From the backend directory with uv and curl installed, run
 
