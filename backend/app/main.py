@@ -5,9 +5,10 @@ from fastapi import FastAPI
 
 from app.forecast import upcoming
 from app.history import ROOT
+from app.refresh import lifespan
 from app.score import first_picks, key, snapshots
 
-app = FastAPI(title="Fixturecast")
+app = FastAPI(title="Fixturecast", lifespan=lifespan)
 
 LEAGUES = {
     "ENG": "Premier League",
