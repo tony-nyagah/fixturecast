@@ -2,7 +2,22 @@
 
 How likely is a home win, a draw or an away win? Fixturecast is a project for forecasting upcoming European football matches and measuring how well those probabilities hold up after full time.
 
-**Current status** — The API and dashboard run locally. The dashboard loads the Premier League, La Liga, Bundesliga, Serie A and Ligue 1 from the API. The command line importer and model benchmarks work with historical results. Upcoming fixtures and three-way probabilities are still in development.
+## Upcoming predictions
+
+The dashboard lists home, draw and away probabilities in kickoff order. Filter by league or sort by the largest of the three probabilities. Kickoffs are in Nairobi time. The [first saved forecast](backend/examples/2026-12-16.json) covers 39 matches on December 18–21, 2026. Kickoffs can change.
+
+From the backend directory with uv and curl installed, run
+
+```sh
+uv run python -m app.forecast
+uv run python -m app.score
+```
+
+The first command fetches [FixtureDownload](https://fixturedownload.com/) schedules, refreshes current [Football-Data](https://www.football-data.co.uk/) results and caches 20 preceding seasons. The first download may take several minutes. The model uses the Poisson rates and Dixon-Coles correction described below. It excludes today's scores because the history records dates without exact finish times. A club needs at least one prior appearance in this season's results. Unknown names stop the refresh so that the previous snapshot remains available.
+
+Each successful run saves a timestamped seven-day snapshot in backend/data/snapshots. Keep this directory between runs. GET /api/predictions reads the newest snapshot, falling back to the bundled example, and removes fixtures at kickoff. Probabilities are in home, draw, away order. Run the command again to refresh the schedule. No background job is installed.
+
+The second command compares the earliest forecast per league, UTC match date and home/away pair with cached full-time results. It writes scores.parquet when results match. A postponed match on a different date needs a fresh prediction. The bundled example is included in scoring.
 
 ## Run locally
 
@@ -26,7 +41,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:5173](http://localhost:5173) or the URL Vite prints. Vite forwards /api requests to FastAPI on port 8000. If the league list fails to load, start the API and click **Try again**.
+Open [localhost:5173](http://localhost:5173) or the URL Vite prints. Vite forwards /api requests to FastAPI on port 8000. If forecasts fail to load, start the API and reload the page.
 
 ## Checks
 
@@ -81,6 +96,4 @@ Local outputs in backend/data include the three CSV reports and forecasts.parque
 
 ## Next steps
 
-1. Map team aliases and import upcoming fixtures with UTC kickoffs.
-2. Check calibration by league and outcome, especially draws.
-3. Publish timestamped forecasts and preserve them for evaluation after full time.
+Check calibration by league and outcome, especially draws, as the archive grows.
