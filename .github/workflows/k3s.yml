@@ -8,7 +8,7 @@ on:
       - 'deploy/k3s/**'
       - '.github/workflows/k3s.yml'
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: package-k3s
   cancel-in-progress: false
@@ -18,8 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
@@ -30,6 +32,25 @@ jobs:
           kubectl kustomize deploy/k3s > "$RUNNER_TEMP/fixturecast.yaml"
           grep -q 'kind: Deployment' "$RUNNER_TEMP/fixturecast.yaml"
           grep -q 'kind: ConfigMap' "$RUNNER_TEMP/fixturecast.yaml"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dashboard
+          path: ${{ runner.temp }}/fixturecast.yaml
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: dashboard
+          path: ${{ runner.temp }}/dashboard
       - name: Publish the manifest without cluster credentials
         run: |
           if git ls-remote --exit-code --heads origin k3s-manifests; then
@@ -41,7 +62,7 @@ jobs:
             git -C ../bundle switch --orphan k3s-manifests
           fi
           cd ../bundle
-          cp "$RUNNER_TEMP/fixturecast.yaml" .
+          cp "$RUNNER_TEMP/dashboard/fixturecast.yaml" .
           git add fixturecast.yaml
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
