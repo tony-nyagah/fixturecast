@@ -1,4 +1,8 @@
+from datetime import UTC, datetime
+
 from fastapi import FastAPI
+
+from app.forecast import upcoming
 
 app = FastAPI(title="Fixturecast")
 
@@ -19,3 +23,8 @@ def health() -> dict[str, str]:
 @app.get("/api/leagues")
 def leagues() -> dict[str, str]:
     return LEAGUES
+
+
+@app.get("/api/predictions")
+def predictions():
+    return upcoming(datetime.now(UTC))
