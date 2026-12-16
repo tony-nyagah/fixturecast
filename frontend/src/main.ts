@@ -374,7 +374,13 @@ function show(
         : 'Based on the first forecast saved for each match'
     if (view === 'performance')
       return performance(saved, names, results === null)
-    if (!upcoming && !saved.length && board?.next && !board.pending) {
+    if (
+      !upcoming &&
+      !saved.length &&
+      board?.next &&
+      Date.parse(board.next.kickoff) > Date.now() &&
+      !board.pending
+    ) {
       const m = board.next
       const start = new Date(m.kickoff)
       return empty(
@@ -489,10 +495,10 @@ function show(
     if (busy || document.hidden) return
     busy = true
     try {
-      const [nextData, nextBoard] = await Promise.all([
-        get('predictions'),
-        get('scoreboard'),
-      ])
+      const remote = cloud ? await fetchCloud() : null
+      const [nextData, nextBoard] = remote
+        ? [remote.predictions, remote.scoreboard]
+        : await Promise.all([get('predictions'), get('scoreboard')])
       const selectedDay = day.value
       data = nextData
       board = nextBoard
@@ -513,6 +519,7 @@ function show(
       render()
     }
   }
+  if (cloud) void refresh()
   setInterval(refresh, 60000)
   document.addEventListener('visibilitychange', refresh)
 }
@@ -525,8 +532,37 @@ async function get(path: string) {
   if (!response.ok) throw new Error(path)
   return response.json()
 }
+const cloud = document.querySelector('#cloud')
+async function fetchCloud() {
+  const response = await fetch(
+    'https://raw.githubusercontent.com/tony-nyagah/fixturecast/fixturecast-data/latest.json',
+    {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(15000),
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+    },
+  )
+  if (!response.ok) throw new Error('Feed unavailable')
+  const feed = await response.json()
+  if (
+    !Array.isArray(feed.predictions?.matches) ||
+    !Array.isArray(feed.scoreboard?.results)
+  )
+    throw new Error('Incomplete feed')
+  return feed
+}
 const snapshot = document.querySelector('#snapshot')
-if (snapshot) {
+if (cloud) {
+  const initial = JSON.parse(cloud.textContent!)
+  show(
+    initial.predictions,
+    initial.leagues,
+    initial.scoreboard.results,
+    false,
+    initial.scoreboard,
+  )
+} else if (snapshot) {
   const { data, names, results } = JSON.parse(snapshot.textContent!)
   show(data, names, results, true)
 } else {

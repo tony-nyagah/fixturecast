@@ -21,7 +21,19 @@ When no outcome reaches 50% and the two highest probabilities are within five pe
 
 The [first saved forecast](backend/examples/2026-12-16.json) covers 39 matches on December 18–21, 2026. Kickoffs can change.
 
-### Automatic updates
+### Automatic updates on GitHub
+
+[View the shared forecasts and scores](https://github.com/tony-nyagah/fixturecast/tree/fixturecast-data) or [check the latest run](https://github.com/tony-nyagah/fixturecast/actions/workflows/refresh.yml). GitHub Actions checks results at 03:17, 09:17, 15:17 and 21:17 Nairobi time. Runs may start late. The first successful run each UTC day creates a new seven-day forecast. Only the fixturecast-data branch receives generated files. It preserves the forecast archive independently of your local installation.
+
+To build a portable HTML dashboard, run these commands in frontend after npm ci. The file reads the shared feed on opening and every minute while visible. When offline it starts with the data saved at build time.
+
+```sh
+npm run build
+curl -fsSL https://raw.githubusercontent.com/tony-nyagah/fixturecast/fixturecast-data/latest.json -o dist/latest.json
+node standalone.mjs dist/latest.json dist/Fixturecast-Live.html
+```
+
+### Automatic updates on your own server
 
 Running FastAPI on Linux or macOS starts a background scheduler. Install curl, keep the API running and persist backend/data. On first startup it checks results and generates forecasts. Scores refresh every six hours and fixtures daily, measured from the last successful run. Failed jobs retry in 30 minutes. A restart catches up overdue jobs. Workers sharing the same local data folder coordinate with a file lock. The API serves existing data during refreshes.
 
