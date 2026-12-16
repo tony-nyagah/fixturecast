@@ -21,9 +21,9 @@ When no outcome reaches 50% and the two highest probabilities are within five pe
 
 The [first saved forecast](backend/examples/2026-12-16.json) covers 39 matches on December 18–21, 2026. Kickoffs can change.
 
-### Automatic updates on GitHub
+### Shared dashboard
 
-[View the shared forecasts and scores](https://github.com/tony-nyagah/fixturecast/tree/fixturecast-data) or [check the latest run](https://github.com/tony-nyagah/fixturecast/actions/workflows/refresh.yml). GitHub Actions checks results at 03:17, 09:17, 15:17 and 21:17 Nairobi time. Runs may start late. The first successful run each UTC day creates a new seven-day forecast. Only the fixturecast-data branch receives generated files. It preserves the forecast archive independently of your local installation.
+[Saved forecasts and scores](https://github.com/tony-nyagah/fixturecast/tree/fixturecast-data) are a frozen snapshot. Scheduled publication is paused pending a current source that permits automated access and public display. Dashboard polling only rereads this snapshot. Check [Football-Data’s access conditions](https://www.football-data.co.uk/contact.php) before using historical data. Keep raw inputs out of Git.
 
 To build a portable HTML dashboard, run these commands in frontend after npm ci. The file reads the shared feed on opening and every minute while visible. When offline it starts with the data saved at build time.
 
@@ -33,22 +33,29 @@ curl -fsSL https://raw.githubusercontent.com/tony-nyagah/fixturecast/fixturecast
 node standalone.mjs dist/latest.json dist/Fixturecast-Live.html
 ```
 
-### Automatic updates on your own server
+### Local inputs and refresh
 
-Running FastAPI on Linux or macOS starts a background scheduler. Install curl, keep the API running and persist backend/data. On first startup it checks results and generates forecasts. Scores refresh every six hours and fixtures daily, measured from the last successful run. Failed jobs retry in 30 minutes. A restart catches up overdue jobs. Workers sharing the same local data folder coordinate with a file lock. The API serves existing data during refreshes.
+The API scheduler defaults to off. Update existing checkouts and restart any running API workers. All model and scoring commands now read local files only. Use data you have permission to process and publish. Replace inputs atomically before running jobs.
 
-The dashboard checks the API every minute while visible and when you return to the tab. It keeps the last data if the connection drops. Static HTML snapshots remain frozen. Set FIXTURECAST_AUTO_REFRESH=0 to disable the scheduler for offline work or tests. Windows users can run the commands below manually or in WSL.
+Under `backend/data/raw/` supply the following files for the July–June season starting in 2026, adjusting years for other seasons.
 
-### Manual refresh
+- Results such as `2627-E0.csv` with columns `Div,Date,HomeTeam,AwayTeam,FTHG,FTAG`, dates in DD/MM/YYYY and completed games only. Division codes are E0 (England), D1 (Germany), SP1 (Spain), I1 (Italy) and F1 (France). Forecasting needs the current and previous 20 seasons for each league.
+- Schedules named `ENG-2026.json`, `GER-2026.json`, `ESP-2026.json`, `ITA-2026.json` and `FRA-2026.json`. Each contains an array of fixtures like this one.
 
-From the backend directory with uv and curl installed, run
+```json
+[{"DateUtc":"2026-12-19T15:00:00Z","HomeTeam":"Club A","AwayTeam":"Club B","HomeTeamScore":null,"AwayTeamScore":null}]
+```
+
+If another process maintains those inputs, set `FIXTURECAST_AUTO_REFRESH=1` on a POSIX host to recompute scores every six hours and forecasts daily. Failed jobs retry after 30 minutes. This does not publish to GitHub.
+
+From the backend directory with uv installed, run
 
 ```sh
 uv run python -m app.forecast
 uv run python -m app.score
 ```
 
-The first command fetches [FixtureDownload](https://fixturedownload.com/) schedules, refreshes current [Football-Data](https://www.football-data.co.uk/) results and caches 20 preceding seasons. The first download may take several minutes. The model uses the Poisson rates and Dixon-Coles correction described below. It excludes today's scores because the history records dates without exact finish times. A club needs at least one prior appearance in this season's results. Unknown names stop the refresh so that the previous snapshot remains available.
+The first command validates the local schedules and results. The model uses the Poisson rates and Dixon-Coles correction described below. It excludes today's scores because the history records dates without exact finish times. A club needs at least one prior appearance in this season's results. Unknown names stop the refresh so that the previous snapshot remains available.
 
 Each successful run saves a timestamped seven-day snapshot in backend/data/snapshots. Keep this directory between runs. GET /api/predictions reads the newest snapshot, falling back to the bundled example, and removes fixtures at kickoff. Probabilities are in home, draw, away order.
 
@@ -60,7 +67,7 @@ Run this from the backend directory after full-time scores are published, then r
 uv run python -m app.score --refresh
 ```
 
-This fetches Football-Data results only for leagues and seasons represented in the archive. A match remains pending after kickoff until its final score is available. The refresh preserves the previous score file if a feed fails or a previously recorded match disappears. Corrections to final scores can update accuracy. Forecast snapshots stay unchanged.
+This requires a local CSV for every league and season in the archive. A match remains pending after kickoff until its final score is available. The refresh preserves the previous score file if a feed fails or a previously recorded match disappears. Corrections to final scores can update accuracy. Forecast snapshots stay unchanged.
 
 For offline scoring, `uv run python -m app.score` compares the earliest forecast per league, UTC match date and home/away pair with cached full-time results. It writes scores.parquet when results match. A postponed match on a different date needs a fresh prediction. The bundled example is included in scoring.
 
@@ -105,14 +112,14 @@ On 7,230 matches from 2020–21 through 2023–24, default Elo improved from 51.
 
 ### Reproduce the experiment
 
-From the backend directory, fetch [Football-Data](https://www.football-data.co.uk/data.php) CSVs and run the benchmark.
+From the backend directory, import the supplied CSVs and run the benchmark.
 
 ```sh
 uv run python -m app.history --since 2000
 uv run python -m app.benchmark
 ```
 
-The importer generates the five league URLs for each season through the current July–June season. It caches CSVs in backend/data/raw. Add `--refresh` to download fresh copies. A failed download stops the rebuild. If the newest season is unavailable, pass explicit season start years through the previous season instead. Each import replaces the local results.parquet with only the requested seasons.
+The importer requires all five divisions for each requested season. Missing files stop the rebuild. Each import replaces the local results.parquet with only the requested seasons.
 
 For a quick check of the original two-choice Elo picks, run `uv run python -m app.elo 2026-07-01`. That command carries ratings through all imported years. To reproduce the original three-season run, first use `uv run python -m app.history 2024 2025 2026`. Restore the full history before running the benchmark.
 

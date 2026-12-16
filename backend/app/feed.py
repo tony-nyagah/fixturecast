@@ -55,7 +55,7 @@ def write(folder):
     else:
         lines.append("Waiting for final scores.")
     lines.append(
-        "Sources · [Football-Data](https://www.football-data.co.uk/) and [FixtureDownload](https://fixturedownload.com/)"
+        "Generated from local inputs. Verify data provenance before sharing."
     )
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "README.md").write_text(

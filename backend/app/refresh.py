@@ -71,7 +71,7 @@ async def loop():
 
 @asynccontextmanager
 async def lifespan(app):
-    if os.getenv("FIXTURECAST_AUTO_REFRESH", "1") == "0" or os.name != "posix":
+    if os.getenv("FIXTURECAST_AUTO_REFRESH", "0") != "1" or os.name != "posix":
         yield
         return
     task = asyncio.create_task(loop())

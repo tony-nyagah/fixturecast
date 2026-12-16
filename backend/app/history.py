@@ -1,10 +1,9 @@
-"""Import completed Football-Data.co.uk results into a local Parquet file."""
+"""Import local completed results into a local Parquet file."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
-from urllib.request import urlopen
 
 import polars as pl
 
@@ -63,15 +62,9 @@ def combine(frames: list[pl.DataFrame]) -> pl.DataFrame:
 def season(year: int, division: str, refresh: bool) -> pl.DataFrame:
     code = f"{year % 100:02}{(year + 1) % 100:02}"
     cache = ROOT / "raw" / f"{code}-{division}.csv"
-    if cache.exists() and not refresh:
-        return checked(cache.read_bytes(), year, division)
-    url = f"https://www.football-data.co.uk/mmz4281/{code}/{division}.csv"
-    with urlopen(url, timeout=60) as response:
-        raw = response.read()
-    matches = checked(raw, year, division)
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_bytes(raw)
-    return matches
+    if not cache.is_file():
+        raise FileNotFoundError(f"Supply an authorized results CSV at {cache}")
+    return checked(cache.read_bytes(), year, division)
 
 
 def checked(raw: bytes, year: int, division: str) -> pl.DataFrame:
@@ -111,7 +104,6 @@ def main() -> None:
     parser.add_argument(
         "--since", type=int, help="First season through the current season"
     )
-    parser.add_argument("--refresh", action="store_true", help="Replace cached CSVs")
     args = parser.parse_args()
     today = date.today()
     current = today.year - int(today.month < 7)
@@ -122,7 +114,7 @@ def main() -> None:
         parser.error(f"Choose seasons between 2000 and {current}")
     with ThreadPoolExecutor(max_workers=4) as pool:
         jobs = [
-            pool.submit(season, y, d, args.refresh) for y in years for d in DIVISIONS
+            pool.submit(season, y, d, False) for y in years for d in DIVISIONS
         ]
         results = combine([job.result() for job in jobs])
     report = audit(results)

@@ -1,7 +1,6 @@
 """Generate and preserve pre-match forecasts for the next seven days."""
 
 import json
-import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -80,12 +79,10 @@ EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "2026-12-16.json"
 
 
 def fetch(league, year):
-    url = f"https://fixturedownload.com/feed/json/{FEEDS[league]}-{year}"
-    return json.loads(
-        subprocess.check_output(
-            ["curl", "-fsSL", "--max-time", "60", "--retry", "2", url]
-        )
-    )
+    path = ROOT / "raw" / f"{league}-{year}.json"
+    if not path.is_file():
+        raise FileNotFoundError(f"Supply an authorized fixture schedule at {path}")
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def predict(results, schedules, now):

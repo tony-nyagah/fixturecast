@@ -104,7 +104,7 @@ def publish(rows, folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--refresh", action="store_true", help="Fetch league results before scoring"
+        "--refresh", action="store_true", help="Require all local results files before scoring"
     )
     args = parser.parse_args()
     archive = snapshots()
