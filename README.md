@@ -4,7 +4,7 @@ How likely is a home win, a draw or an away win? Fixturecast is a project for fo
 
 ## Upcoming predictions
 
-The dashboard lists home, draw and away probabilities in kickoff order. Filter by league or sort by the largest of the three probabilities. Kickoffs are in Nairobi time. The [first saved forecast](backend/examples/2026-12-16.json) covers 39 matches on December 18–21, 2026. Kickoffs can change.
+The dashboard leads with the predicted winner and its chance of winning. Search for a team, filter by league or switch from strongest picks to kickoff order. Expand a match for both teams’ probabilities and the chance of a draw. Kickoffs are in Nairobi time. The [first saved forecast](backend/examples/2026-12-16.json) covers 39 matches on December 18–21, 2026. Kickoffs can change.
 
 From the backend directory with uv and curl installed, run
 
