@@ -21,6 +21,14 @@ When no outcome reaches 50% and the two highest probabilities are within five pe
 
 The [first saved forecast](backend/examples/2026-12-16.json) covers 39 matches on December 18–21, 2026. Kickoffs can change.
 
+### Automatic updates
+
+Running FastAPI on Linux or macOS starts a background scheduler. Install curl, keep the API running and persist backend/data. On first startup it checks results and generates forecasts. Scores refresh every six hours and fixtures daily, measured from the last successful run. Failed jobs retry in 30 minutes. A restart catches up overdue jobs. Workers sharing the same local data folder coordinate with a file lock. The API serves existing data during refreshes.
+
+The dashboard checks the API every minute while visible and when you return to the tab. It keeps the last data if the connection drops. Static HTML snapshots remain frozen. Set FIXTURECAST_AUTO_REFRESH=0 to disable the scheduler for offline work or tests. Windows users can run the commands below manually or in WSL.
+
+### Manual refresh
+
 From the backend directory with uv and curl installed, run
 
 ```sh
@@ -30,7 +38,7 @@ uv run python -m app.score
 
 The first command fetches [FixtureDownload](https://fixturedownload.com/) schedules, refreshes current [Football-Data](https://www.football-data.co.uk/) results and caches 20 preceding seasons. The first download may take several minutes. The model uses the Poisson rates and Dixon-Coles correction described below. It excludes today's scores because the history records dates without exact finish times. A club needs at least one prior appearance in this season's results. Unknown names stop the refresh so that the previous snapshot remains available.
 
-Each successful run saves a timestamped seven-day snapshot in backend/data/snapshots. Keep this directory between runs. GET /api/predictions reads the newest snapshot, falling back to the bundled example, and removes fixtures at kickoff. Probabilities are in home, draw, away order. Run the command again to refresh the schedule. No background job is installed.
+Each successful run saves a timestamped seven-day snapshot in backend/data/snapshots. Keep this directory between runs. GET /api/predictions reads the newest snapshot, falling back to the bundled example, and removes fixtures at kickoff. Probabilities are in home, draw, away order.
 
 ### Update results without generating new forecasts
 

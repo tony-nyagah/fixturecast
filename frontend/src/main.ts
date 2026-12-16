@@ -327,8 +327,8 @@ function show(
   archive = false,
   board?: Board,
 ) {
-  const generated = new Date(data.generated)
-  const saved = results ?? []
+  let generated = new Date(data.generated)
+  let saved = results ?? []
   let view = 'predictions'
   for (const [id, name] of Object.entries(names))
     league.add(new Option(name, id))
@@ -478,14 +478,50 @@ function show(
       render
   dates()
   render()
-  if (!archive)
-    setInterval(() => {
-      if (view === 'predictions') render()
-    }, 60000)
+  if (archive) return
+
+  const warning = el('p', '', 'refresh-warning')
+  warning.setAttribute('role', 'status')
+  warning.hidden = true
+  filters.before(warning)
+  let busy = false
+  async function refresh() {
+    if (busy || document.hidden) return
+    busy = true
+    try {
+      const [nextData, nextBoard] = await Promise.all([
+        get('predictions'),
+        get('scoreboard'),
+      ])
+      const selectedDay = day.value
+      data = nextData
+      board = nextBoard
+      saved = results = nextBoard.results
+      generated = new Date(data.generated)
+      dates()
+      if (
+        Array.from(day.options).some((option) => option.value === selectedDay)
+      )
+        day.value = selectedDay
+      warning.hidden = true
+    } catch {
+      warning.textContent =
+        'Showing the last available data. Reconnecting automatically…'
+      warning.hidden = false
+    } finally {
+      busy = false
+      render()
+    }
+  }
+  setInterval(refresh, 60000)
+  document.addEventListener('visibilitychange', refresh)
 }
 
 async function get(path: string) {
-  const response = await fetch('/api/' + path)
+  const response = await fetch('/api/' + path, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
+  })
   if (!response.ok) throw new Error(path)
   return response.json()
 }
@@ -494,15 +530,19 @@ if (snapshot) {
   const { data, names, results } = JSON.parse(snapshot.textContent!)
   show(data, names, results, true)
 } else {
-  Promise.all([
-    get('predictions'),
-    get('leagues'),
-    get('scoreboard').catch(() => null),
-  ])
-    .then(([data, names, board]) =>
-      show(data, names, board?.results ?? null, false, board),
-    )
-    .catch(() => {
-      stamp.textContent = 'Could not load forecasts. Check the API and reload.'
-    })
+  async function connect() {
+    try {
+      const [data, names, board] = await Promise.all([
+        get('predictions'),
+        get('leagues'),
+        get('scoreboard').catch(() => null),
+      ])
+      show(data, names, board?.results ?? null, false, board)
+    } catch {
+      stamp.textContent =
+        'Could not connect to the API. Retrying automatically…'
+      setTimeout(connect, 15000)
+    }
+  }
+  void connect()
 }
