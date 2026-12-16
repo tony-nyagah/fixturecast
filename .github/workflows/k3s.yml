@@ -1,0 +1,50 @@
+name: Package k3s dashboard
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'deploy/k3s/**'
+      - '.github/workflows/k3s.yml'
+permissions:
+  contents: write
+concurrency:
+  group: package-k3s
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: deploy/k3s/build.sh
+      - name: Render and validate the manifest
+        run: |
+          kubectl kustomize deploy/k3s > "$RUNNER_TEMP/fixturecast.yaml"
+          grep -q 'kind: Deployment' "$RUNNER_TEMP/fixturecast.yaml"
+          grep -q 'kind: ConfigMap' "$RUNNER_TEMP/fixturecast.yaml"
+      - name: Publish the manifest without cluster credentials
+        run: |
+          if git ls-remote --exit-code --heads origin k3s-manifests; then
+            git fetch --depth=1 origin refs/heads/k3s-manifests
+            git worktree add --detach ../bundle FETCH_HEAD
+          else
+            test "$?" = 2
+            git worktree add --detach ../bundle HEAD
+            git -C ../bundle switch --orphan k3s-manifests
+          fi
+          cd ../bundle
+          cp "$RUNNER_TEMP/fixturecast.yaml" .
+          git add fixturecast.yaml
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Package dashboard from $GITHUB_SHA"
+          git push origin HEAD:refs/heads/k3s-manifests
