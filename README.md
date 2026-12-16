@@ -142,3 +142,7 @@ Local outputs in backend/data include the three CSV reports and forecasts.parque
 ## Next steps
 
 Check calibration by league and outcome, especially draws, as the archive grows.
+
+## Run on Kubernetes
+
+See the [single-node k3s setup for Oracle](deploy/oracle/README.md) for installation, Cloudflare Tunnel, verification and rollback.
