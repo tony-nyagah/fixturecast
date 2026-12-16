@@ -7,30 +7,30 @@ from datetime import date
 import polars as pl
 
 from app.history import RESULTS
+from app.models import Elo
 
 HOME_BONUS = 60
 K = 20
 
 
 def replay(results: pl.DataFrame) -> pl.DataFrame:
-    ratings = defaultdict(lambda: 1500.0)
+    models = defaultdict(lambda: Elo(K, HOME_BONUS))
     before = []
     ordered = results.sort("date", "league", "home", "away")
     for row in ordered.iter_rows(named=True):
-        home = (row["league"], row["home"])
-        away = (row["league"], row["away"])
-        h, a = ratings[home], ratings[away]
-        before.append((h, a))
-        # Expected points on a 1 / 0.5 / 0 scale, not a win probability.
-        expected = 1 / (1 + 10 ** ((a - h - HOME_BONUS) / 400))
-        actual = 0.5 if row["hg"] == row["ag"] else float(row["hg"] > row["ag"])
-        change = K * (actual - expected)
-        ratings[home] += change
-        ratings[away] -= change
+        model = models[row["league"]]
+        home, away = row["home"], row["away"]
+        day = row["date"].toordinal()
+        before.append((model.rating(home, day), model.rating(away, day)))
+        model.update(home, away, day, row["hg"], row["ag"])
 
-    return ordered.hstack(pl.DataFrame(
-        before, schema={"home_elo": pl.Float64, "away_elo": pl.Float64}, orient="row"
-    ))
+    return ordered.hstack(
+        pl.DataFrame(
+            before,
+            schema={"home_elo": pl.Float64, "away_elo": pl.Float64},
+            orient="row",
+        )
+    )
 
 
 def evaluate(history: pl.DataFrame, start: date) -> pl.DataFrame:
@@ -46,10 +46,12 @@ def evaluate(history: pl.DataFrame, start: date) -> pl.DataFrame:
         correct.sum().alias("elo_correct"),
         home_win.sum().alias("home_correct"),
     ]
-    return pl.concat([
-        sample.group_by("league").agg(metrics).sort("league"),
-        sample.select(pl.lit("ALL").alias("league"), *metrics),
-    ])
+    return pl.concat(
+        [
+            sample.group_by("league").agg(metrics).sort("league"),
+            sample.select(pl.lit("ALL").alias("league"), *metrics),
+        ]
+    )
 
 
 if __name__ == "__main__":
