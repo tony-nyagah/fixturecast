@@ -13,3 +13,19 @@ def test_leagues():
     response = client.get("/api/leagues")
     assert response.status_code == 200
     assert set(response.json()) == {"ENG", "ESP", "GER", "ITA", "FRA"}
+
+
+def test_results_read_only(tmp_path, monkeypatch):
+    import polars as pl
+
+    from app import main
+
+    monkeypatch.setattr(main, "ROOT", tmp_path)
+    assert client.get("/api/results").json() == []
+    match = {
+        "league": "ENG", "home": "A", "away": "B",
+        "kickoff": "2026-01-01T13:00:00+00:00",
+        "probabilities": [0.6, 0.2, 0.2], "score": "2-0", "correct": True,
+    }
+    pl.DataFrame([{**match, "log_loss": 0.5}]).write_parquet(tmp_path / "scores.parquet")
+    assert client.get("/api/results").json() == [match]

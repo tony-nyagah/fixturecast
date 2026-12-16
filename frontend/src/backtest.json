@@ -1,0 +1,117 @@
+{
+  "through": "2026-12-14",
+  "rows": [
+    {
+      "group": "band",
+      "name": "0",
+      "total": 2508,
+      "hits": 1107,
+      "mean": 0.424039
+    },
+    {
+      "group": "band",
+      "name": "1",
+      "total": 1006,
+      "hits": 580,
+      "mean": 0.545855
+    },
+    {
+      "group": "band",
+      "name": "2",
+      "total": 483,
+      "hits": 348,
+      "mean": 0.63972
+    },
+    {
+      "group": "band",
+      "name": "3",
+      "total": 212,
+      "hits": 179,
+      "mean": 0.750066
+    },
+    {
+      "group": "league",
+      "name": "ENG",
+      "total": 910,
+      "hits": 456,
+      "mean": 0.490249
+    },
+    {
+      "group": "league",
+      "name": "ESP",
+      "total": 922,
+      "hits": 491,
+      "mean": 0.490575
+    },
+    {
+      "group": "league",
+      "name": "FRA",
+      "total": 738,
+      "hits": 400,
+      "mean": 0.491399
+    },
+    {
+      "group": "league",
+      "name": "GER",
+      "total": 729,
+      "hits": 377,
+      "mean": 0.509202
+    },
+    {
+      "group": "league",
+      "name": "ITA",
+      "total": 910,
+      "hits": 490,
+      "mean": 0.492661
+    },
+    {
+      "group": "model",
+      "name": "DC correction",
+      "total": 4209,
+      "hits": 2214,
+      "mean": 0.494326
+    },
+    {
+      "group": "model",
+      "name": "Elo baseline",
+      "total": 4209,
+      "hits": 2198,
+      "mean": 0.533471
+    },
+    {
+      "group": "model",
+      "name": "Elo tuned",
+      "total": 4209,
+      "hits": 2176,
+      "mean": 0.535485
+    },
+    {
+      "group": "model",
+      "name": "Poisson",
+      "total": 4209,
+      "hits": 2213,
+      "mean": 0.505358
+    },
+    {
+      "group": "season",
+      "name": "2024",
+      "total": 1752,
+      "hits": 923,
+      "mean": 0.499854
+    },
+    {
+      "group": "season",
+      "name": "2025",
+      "total": 1752,
+      "hits": 914,
+      "mean": 0.491081
+    },
+    {
+      "group": "season",
+      "name": "2026",
+      "total": 705,
+      "hits": 377,
+      "mean": 0.488654
+    }
+  ]
+}
