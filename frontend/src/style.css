@@ -1,0 +1,21 @@
+body { background:#f3f6f5; color:#152e31; min-height:100vh; padding:0 5vw; font-variant-numeric:tabular-nums }
+header, section { display:flex; align-items:center; gap:10px; padding:24px 0 }
+header { justify-content:space-between; border-bottom:1px solid #cfddda; font-size:14px }
+header strong { color:#006952; font-size:19px }
+h1 { font-size:clamp(30px,5vw,46px); font-weight:750; letter-spacing:-.045em; margin-top:28px }
+p, small, footer, header span { color:#516968; font-size:14px }
+select { border:1px solid #cedbd7; padding:10px; background:white; border-radius:8px; color:inherit; font:inherit; max-width:48% }
+section b { margin-left:auto; font-size:14px }
+article { display:grid; grid-template-columns:1fr repeat(3, 100px); gap:8px; background:white; padding:16px 22px; border:1px solid #dce6e3; border-radius:12px; margin-bottom:10px; align-items:center }
+article div:not(:first-child) { text-align:center; border-radius:8px; padding:6px }
+article b, h2 { display:block; font-size:18px; font-weight:650 }
+.pick { background:#d4f7e6; color:#00563e }
+footer { padding:24px 0 }
+@media(max-width:700px) {
+  article { grid-template-columns:repeat(3,1fr); padding:12px }
+  article div:first-child { grid-column:1/-1 }
+  header span { font-size:11px }
+  section { flex-wrap:wrap; font-size:13px }
+  select { flex:1; padding:8px 2px }
+  section b { width:100% }
+}

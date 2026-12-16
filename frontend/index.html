@@ -4,20 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Fixturecast · Upcoming matches</title>
-    <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <header class="hero is-dark">
-      <div class="hero-body container is-max-desktop">
-        <p class="has-text-primary has-text-weight-bold">FIXTURECAST</p>
-        <h1 class="title mt-3">Upcoming matches</h1>
-      </div>
-    </header>
-    <main class="section container is-max-desktop">
-      <h2 class="title is-5">Leagues</h2>
-      <ul id="leagues" class="tags"></ul>
-      <p class="notification is-light" role="status">Loading leagues…</p>
-      <button class="button is-primary" hidden>Try again</button>
+    <main class="container is-max-desktop">
+      <header><strong>◩ &nbsp; Fixturecast</strong><span>European football &nbsp; / &nbsp; EAT</span></header>
+      <h1>Upcoming matches</h1>
+      <p id="stamp" role="status">Loading forecasts…</p>
+      <section aria-label="Filters">
+        <select aria-label="League" id="league"><option value="">All leagues</option></select>
+        <select aria-label="Sort by" id="sort"><option value="">Kickoff time</option><option value="top">Highest probability</option></select>
+        <b id="count"></b>
+      </section>
+      <div id="matches"></div>
+      <footer>Times in Nairobi · Model estimates for full time · Schedules may change</footer>
     </main>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
