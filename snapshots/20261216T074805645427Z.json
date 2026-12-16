@@ -1,0 +1,436 @@
+{
+  "generated": "2026-12-16T07:48:05.645427+00:00",
+  "through": "2026-12-23T07:48:05.645427+00:00",
+  "model": "Poisson + Dixon-Coles v1",
+  "matches": [
+    {
+      "league": "ITA",
+      "home": "Frosinone",
+      "away": "Lazio",
+      "kickoff": "2026-12-18T17:30:00+00:00",
+      "probabilities": [
+        0.34757414,
+        0.24972967,
+        0.40269619
+      ]
+    },
+    {
+      "league": "GER",
+      "home": "Bayern Munich",
+      "away": "Werder Bremen",
+      "kickoff": "2026-12-18T19:30:00+00:00",
+      "probabilities": [
+        0.80709823,
+        0.12321129,
+        0.06969048
+      ]
+    },
+    {
+      "league": "ITA",
+      "home": "Lecce",
+      "away": "Inter",
+      "kickoff": "2026-12-18T19:45:00+00:00",
+      "probabilities": [
+        0.10805705,
+        0.19439721,
+        0.69754574
+      ]
+    },
+    {
+      "league": "ENG",
+      "home": "Brentford",
+      "away": "Newcastle",
+      "kickoff": "2026-12-19T12:30:00+00:00",
+      "probabilities": [
+        0.45732586,
+        0.26186652,
+        0.28080762
+      ]
+    },
+    {
+      "league": "ESP",
+      "home": "Sevilla",
+      "away": "Santander",
+      "kickoff": "2026-12-19T13:00:00+00:00",
+      "probabilities": [
+        0.52136656,
+        0.23189177,
+        0.24674168
+      ]
+    },
+    {
+      "league": "ITA",
+      "home": "Sassuolo",
+      "away": "Parma",
+      "kickoff": "2026-12-19T14:00:00+00:00",
+      "probabilities": [
+        0.44059912,
+        0.29088703,
+        0.26851385
+      ]
+    },
+    {
+      "league": "GER",
+      "home": "Elversberg",
+      "away": "Hamburg",
+      "kickoff": "2026-12-19T14:30:00+00:00",
+      "probabilities": [
+        0.57846656,
+        0.2173425,
+        0.20419094
+      ]
+    },
+    {
+      "league": "GER",
+      "home": "Mainz",
+      "away": "FC Koln",
+      "kickoff": "2026-12-19T14:30:00+00:00",
+      "probabilities": [
+        0.47865597,
+        0.25367356,
+        0.26767047
+      ]
+    },
+    {
+      "league": "GER",
+      "home": "Augsburg",
+      "away": "Paderborn",
+      "kickoff": "2026-12-19T14:30:00+00:00",
+      "probabilities": [
+        0.45022638,
+        0.2543672,
+        0.29540642
+      ]
+    },
+    {
+      "league": "GER",
+      "home": "Leverkusen",
+      "away": "Ein Frankfurt",
+      "kickoff": "2026-12-19T14:30:00+00:00",
+      "probabilities": [
+        0.61986237,
+        0.20044453,
+        0.1796931
+      ]
+    },
+    {
+      "league": "ENG",
+      "home": "Bournemouth",
+      "away": "Coventry",
+      "kickoff": "2026-12-19T15:00:00+00:00",
+      "probabilities": [
+        0.59062726,
+        0.22525789,
+        0.18411484
+      ]
+    },
+    {
+      "league": "ENG",
+      "home": "Leeds",
+      "away": "Fulham",
+      "kickoff": "2026-12-19T15:00:00+00:00",
+      "probabilities": [
+        0.43832048,
+        0.29377948,
+        0.26790004
+      ]
+    },
+    {
+      "league": "ENG",
+      "home": "Man City",
+      "away": "Hull",
+      "kickoff": "2026-12-19T15:00:00+00:00",
+      "probabilities": [
+        0.53377715,
+        0.25957832,
+        0.20664453
+      ]
+    },
+    {
+      "league": "ESP",
+      "home": "Valencia",
+      "away": "Espanol",
+      "kickoff": "2026-12-19T15:15:00+00:00",
+      "probabilities": [
+        0.41419064,
+        0.30766867,
+        0.27814069
+      ]
+    },
+    {
+      "league": "ITA",
+      "home": "Milan",
+      "away": "Como",
+      "kickoff": "2026-12-19T17:00:00+00:00",
+      "probabilities": [
+        0.38124783,
+        0.29560706,
+        0.32314512
+      ]
+    },
+    {
+      "league": "ENG",
+      "home": "Liverpool",
+      "away": "Tottenham",
+      "kickoff": "2026-12-19T17:30:00+00:00",
+      "probabilities": [
+        0.55785596,
+        0.24151304,
+        0.200631
+      ]
+    },
+    {
+      "league": "GER",
+      "home": "RB Leipzig",
+      "away": "Dortmund",
+      "kickoff": "2026-12-19T17:30:00+00:00",
+      "probabilities": [
+        0.39017924,
+        0.25160223,
+        0.35821853
+      ]
+    },
+    {
+      "league": "ESP",
+      "home": "Osasuna",
+      "away": "Villarreal",
+      "kickoff": "2026-12-19T17:30:00+00:00",
+      "probabilities": [
+        0.28175491,
+        0.26956637,
+        0.44867872
+      ]
+    },
+    {
+      "league": "ITA",
+      "home": "Roma",
+      "away": "Juventus",
+      "kickoff": "2026-12-19T19:45:00+00:00",
+      "probabilities": [
+        0.45309763,
+        0.28552704,
+        0.26137534
+      ]
+    },
+    {
+      "league": "ESP",
+      "home": "Barcelona",
+      "away": "Sociedad",
+      "kickoff": "2026-12-19T20:00:00+00:00",
+      "probabilities": [
+        0.80755459,
+        0.122405,
+        0.07004041
+      ]
+    },
+    {
+      "league": "ITA",
+      "home": "Fiorentina",
+      "away": "Bologna",
+      "kickoff": "2026-12-20T11:30:00+00:00",
+      "probabilities": [
+        0.35087598,
+        0.28874044,
+        0.36038358
+      ]
+    },
+    {
+      "league": "ESP",
+      "home": "Vallecano",
+      "away": "Malaga",
+      "kickoff": "2026-12-20T13:00:00+00:00",
+      "probabilities": [
+        0.58683409,
+        0.24269386,
+        0.17047205
+      ]
+    },
+    {
+      "league": "ENG",
+      "home": "Brighton",
+      "away": "Ipswich",
+      "kickoff": "2026-12-20T14:00:00+00:00",
+      "probabilities": [
+        0.66455196,
+        0.20307308,
+        0.13237495
+      ]
+    },
+    {
+      "league": "ENG",
+      "home": "Nott'm Forest",
+      "away": "Everton",
+      "kickoff": "2026-12-20T14:00:00+00:00",
+      "probabilities": [
+        0.4223909,
+        0.29808886,
+        0.27952024
+      ]
+    },
+    {
+      "league": "ENG",
+      "home": "Sunderland",
+      "away": "Crystal Palace",
+      "kickoff": "2026-12-20T14:00:00+00:00",
+      "probabilities": [
+        0.40236676,
+        0.2947101,
+        0.30292315
+      ]
+    },
+    {
+      "league": "ITA",
+      "home": "Torino",
+      "away": "Cagliari",
+      "kickoff": "2026-12-20T14:00:00+00:00",
+      "probabilities": [
+        0.44253,
+        0.29294873,
+        0.26452127
+      ]
+    },
+    {
+      "league": "ITA",
+      "home": "Venezia",
+      "away": "Monza",
+      "kickoff": "2026-12-20T14:00:00+00:00",
+      "probabilities": [
+        0.33907191,
+        0.29234377,
+        0.36858432
+      ]
+    },
+    {
+      "league": "GER",
+      "home": "Freiburg",
+      "away": "Stuttgart",
+      "kickoff": "2026-12-20T14:30:00+00:00",
+      "probabilities": [
+        0.42120626,
+        0.2502683,
+        0.32852544
+      ]
+    },
+    {
+      "league": "ESP",
+      "home": "Celta",
+      "away": "Ath Madrid",
+      "kickoff": "2026-12-20T15:15:00+00:00",
+      "probabilities": [
+        0.29655139,
+        0.27787421,
+        0.42557441
+      ]
+    },
+    {
+      "league": "ENG",
+      "home": "Arsenal",
+      "away": "Man United",
+      "kickoff": "2026-12-20T16:30:00+00:00",
+      "probabilities": [
+        0.64822472,
+        0.21578999,
+        0.13598529
+      ]
+    },
+    {
+      "league": "GER",
+      "home": "Union Berlin",
+      "away": "Hoffenheim",
+      "kickoff": "2026-12-20T16:30:00+00:00",
+      "probabilities": [
+        0.33372217,
+        0.26132501,
+        0.40495282
+      ]
+    },
+    {
+      "league": "ITA",
+      "home": "Genoa",
+      "away": "Udinese",
+      "kickoff": "2026-12-20T17:00:00+00:00",
+      "probabilities": [
+        0.40437729,
+        0.29689313,
+        0.29872958
+      ]
+    },
+    {
+      "league": "ESP",
+      "home": "Alaves",
+      "away": "Elche",
+      "kickoff": "2026-12-20T17:30:00+00:00",
+      "probabilities": [
+        0.46292659,
+        0.27922214,
+        0.25785127
+      ]
+    },
+    {
+      "league": "ESP",
+      "home": "Getafe",
+      "away": "Levante",
+      "kickoff": "2026-12-20T17:30:00+00:00",
+      "probabilities": [
+        0.37244675,
+        0.31568075,
+        0.31187249
+      ]
+    },
+    {
+      "league": "GER",
+      "home": "Schalke 04",
+      "away": "M'gladbach",
+      "kickoff": "2026-12-20T18:30:00+00:00",
+      "probabilities": [
+        0.37258633,
+        0.27951237,
+        0.3479013
+      ]
+    },
+    {
+      "league": "ITA",
+      "home": "Atalanta",
+      "away": "Napoli",
+      "kickoff": "2026-12-20T19:45:00+00:00",
+      "probabilities": [
+        0.37450375,
+        0.28779887,
+        0.33769738
+      ]
+    },
+    {
+      "league": "ESP",
+      "home": "La Coruna",
+      "away": "Real Madrid",
+      "kickoff": "2026-12-20T20:00:00+00:00",
+      "probabilities": [
+        0.18306627,
+        0.23858997,
+        0.57834376
+      ]
+    },
+    {
+      "league": "ENG",
+      "home": "Chelsea",
+      "away": "Aston Villa",
+      "kickoff": "2026-12-21T20:00:00+00:00",
+      "probabilities": [
+        0.43832776,
+        0.25018713,
+        0.31148511
+      ]
+    },
+    {
+      "league": "ESP",
+      "home": "Ath Bilbao",
+      "away": "Betis",
+      "kickoff": "2026-12-21T20:00:00+00:00",
+      "probabilities": [
+        0.4236218,
+        0.28192332,
+        0.29445488
+      ]
+    }
+  ]
+}
