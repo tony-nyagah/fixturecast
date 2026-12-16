@@ -314,11 +314,18 @@ function performance(results: Result[], names: Names, failed: boolean) {
   list.append(grid)
 }
 
+type Board = {
+  results: Result[]
+  upcoming: number
+  pending: number
+  next: Match | null
+}
 function show(
   data: Forecast,
   names: Names,
   results: Result[] | null,
   archive = false,
+  board?: Board,
 ) {
   const generated = new Date(data.generated)
   const saved = results ?? []
@@ -356,10 +363,32 @@ function show(
         time.format(generated) +
         ' EAT'
       : view === 'results'
-        ? 'Full-time scores and original picks'
+        ? board
+          ? saved.length +
+            ' scored · ' +
+            board.pending +
+            ' awaiting scores · ' +
+            board.upcoming +
+            ' upcoming'
+          : 'Full-time scores and original picks'
         : 'Based on the first forecast saved for each match'
     if (view === 'performance')
       return performance(saved, names, results === null)
+    if (!upcoming && !saved.length && board?.next && !board.pending) {
+      const m = board.next
+      const start = new Date(m.kickoff)
+      return empty(
+        'First kickoff · ' +
+          date.format(start) +
+          ' at ' +
+          time.format(start) +
+          ' EAT',
+        nameOf(m.home) +
+          ' vs ' +
+          nameOf(m.away) +
+          '. Accuracy will appear after the final score is published and imported.',
+      )
+    }
     if (!upcoming && !saved.length)
       return empty(
         results === null ? 'Results unavailable' : 'Waiting for final scores',
@@ -468,9 +497,11 @@ if (snapshot) {
   Promise.all([
     get('predictions'),
     get('leagues'),
-    get('results').catch(() => null),
+    get('scoreboard').catch(() => null),
   ])
-    .then(([data, names, scores]) => show(data, names, scores))
+    .then(([data, names, board]) =>
+      show(data, names, board?.results ?? null, false, board),
+    )
     .catch(() => {
       stamp.textContent = 'Could not load forecasts. Check the API and reload.'
     })

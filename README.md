@@ -15,7 +15,7 @@ How likely is a home win, a draw or an away win? Fixturecast is a project for fo
 
 When no outcome reaches 50% and the two highest probabilities are within five percentage points, the view says “Too close to call”. The scoring rule still evaluates the top outcome for every match. Shirts illustrate club colours.
 
-**Results** reads existing scores from `GET /api/results`. An empty archive shows a waiting message. Opening the page never downloads results.
+**Results** reads existing scores and upcoming and pending counts from `GET /api/scoreboard`. An empty archive shows a waiting message. Opening the page never downloads results.
 
 **Performance** separates the first recorded forecasts from the historical evaluation. The live section includes overall and 30-day accuracy, league and probability groups. The historical section also compares seasons and models. To regenerate the bundled aggregates after running the benchmark, run `uv run python -m app.report` from backend and rebuild the frontend.
 
@@ -32,7 +32,17 @@ The first command fetches [FixtureDownload](https://fixturedownload.com/) schedu
 
 Each successful run saves a timestamped seven-day snapshot in backend/data/snapshots. Keep this directory between runs. GET /api/predictions reads the newest snapshot, falling back to the bundled example, and removes fixtures at kickoff. Probabilities are in home, draw, away order. Run the command again to refresh the schedule. No background job is installed.
 
-The second command compares the earliest forecast per league, UTC match date and home/away pair with cached full-time results. It writes scores.parquet when results match. A postponed match on a different date needs a fresh prediction. The bundled example is included in scoring.
+### Update results without generating new forecasts
+
+Run this from the backend directory after full-time scores are published, then reload the Results tab.
+
+```sh
+uv run python -m app.score --refresh
+```
+
+This fetches Football-Data results only for leagues and seasons represented in the archive. A match remains pending after kickoff until its final score is available. The refresh preserves the previous score file if a feed fails or a previously recorded match disappears. Corrections to final scores can update accuracy. Forecast snapshots stay unchanged.
+
+For offline scoring, `uv run python -m app.score` compares the earliest forecast per league, UTC match date and home/away pair with cached full-time results. It writes scores.parquet when results match. A postponed match on a different date needs a fresh prediction. The bundled example is included in scoring.
 
 ## Run locally
 
