@@ -1,0 +1,61 @@
+name: Refresh Fixturecast
+on:
+  schedule:
+    - cron: '17 0,6,12,18 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/refresh.yml']
+permissions:
+  contents: write
+concurrency:
+  group: fixturecast-feed
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+      - name: Restore the independent forecast archive
+        run: |
+          mkdir -p backend/data/snapshots
+          if git ls-remote --exit-code --heads origin fixturecast-data; then
+            git fetch --depth=1 origin refs/heads/fixturecast-data
+            git worktree add --detach ../feed FETCH_HEAD
+            cp -r ../feed/snapshots/. backend/data/snapshots/
+            if test -f ../feed/scores.parquet; then
+              cp ../feed/scores.parquet backend/data/
+            fi
+          else
+            test "$?" = 2
+            git worktree add --detach ../feed HEAD
+            git -C ../feed switch --orphan fixturecast-data
+          fi
+      - uses: actions/cache@v4
+        with:
+          path: backend/data/raw
+          key: football-history-v1
+      - name: Refresh results and daily forecasts
+        working-directory: backend
+        run: |
+          uv sync --locked
+          uv run --locked python -m app.score --refresh
+          if ! compgen -G "data/snapshots/$(date -u +%Y%m%d)*.json" >/dev/null; then
+            uv run --locked python -m app.forecast
+          fi
+          uv run --locked python -m app.feed ../../feed
+      - name: Publish derived data on its own branch
+        working-directory: ../feed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md latest.json snapshots
+          if test -f scores.parquet; then git add scores.parquet; fi
+          git commit -m "Refresh forecasts and results $(date -u +%FT%RZ)"
+          git push origin HEAD:refs/heads/fixturecast-data
